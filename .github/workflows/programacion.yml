@@ -1,0 +1,35 @@
+name: Enviar programación
+
+on:
+  schedule:
+    # 14:00 UTC = 9:00 a. m. hora Colombia (UTC-5)
+    # 5 = viernes, 0 = domingo
+    - cron: "0 14 * * 5,0"
+  workflow_dispatch:
+
+jobs:
+  ejecutar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: |
+          pip install -r requirements.txt
+          playwright install chromium
+
+      - name: Descargar PDF y enviar correo
+        env:
+          PORTAL_URL: ${{ secrets.PORTAL_URL }}
+          PORTAL_USER: ${{ secrets.PORTAL_USER }}
+          PORTAL_PASS: ${{ secrets.PORTAL_PASS }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          EMAIL_APP_PASS: ${{ secrets.EMAIL_APP_PASS }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+        run: python enviar_programacion.py
